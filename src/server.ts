@@ -6,9 +6,18 @@ import { scheduleRoutes } from "./routes/schedules.routes";
 import { priceRoutes } from "./routes/price.routes";
 import { invoiceRoute } from "./routes/invoice.routes";
 import { airportRoutes } from "./routes/airport.routes";
+import cors from "cors"
 
 const app = express();
-
+// Mengizinkan origin tertentu
+app.use(
+  cors({
+    origin: ["http://localhost:3000"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  }),
+);
 app.use(express.json());
 
 app.use("/", route);

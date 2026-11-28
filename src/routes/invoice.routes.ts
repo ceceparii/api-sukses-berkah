@@ -18,10 +18,7 @@ route.get("/api/download/invoice/:id", middleware, async (req: Request, res: Res
         const user = await User.findOne({_id: userId}).select("username phone banks");
         if (!user) throw new Error("Pengguna tidak ditemukan.");
 
-        const invoice = await Invoice.findOne({_id: req.params.id}).populate({
-            path: "batch",
-            model: Schedule,
-        }) as InvoiceType | null;
+        const invoice = await Invoice.findOne({_id: req.params.id}) as InvoiceType | null;
 
         if(!invoice) throw new Error("Invoice tidak ditemukan");
 
@@ -38,6 +35,7 @@ route.get("/api/download/invoice/:id", middleware, async (req: Request, res: Res
         }
     }
 })
+
 // save invoice
 route.post("/api/invoice", middleware, async (req: Request, res: Response) => {
     const userId = req.user?._id;
@@ -85,10 +83,7 @@ route.get("/api/invoices", middleware, async (req: Request, res: Response) => {
         const user = req.user;
         if (!user) throw new Error("Pengguna tidak ditemukan.");
 
-        const invoices = await Invoice.find({ userId: user._id }).populate({
-            path: "batch",
-            model: Schedule,
-        });
+        const invoices = await Invoice.find({ userId: user._id })
 
         return res.json({ message: "", success: true, result: invoices });
     } catch (error: unknown) {
@@ -164,6 +159,8 @@ route.get("/api/invoice/:id", middleware, async (req: Request, res: Response) =>
 // search invoice by month
 route.get("/api/filter-month/invoice/:month/:year", middleware, async (req: Request, res: Response) => {
     try {
+        const userId = req.user?._id;
+        if (!userId) throw new Error("Pengguna tidak ditemukan.");
         const month = Number(req.params.month);
         const year = Number(req.params.year);
 
@@ -173,6 +170,7 @@ route.get("/api/filter-month/invoice/:month/:year", middleware, async (req: Requ
         const endDate = new Date(year, monthIndex + 2, 0, 23, 59, 59, 999);
 
         const invoices = await Invoice.find({
+            userId,
             "batch.date": {
                     $gte: startDate,
                     $lt: endDate,
@@ -192,8 +190,9 @@ route.get("/api/filter-month/invoice/:month/:year", middleware, async (req: Requ
 route.get("/api/search/invoice/:name", middleware, async (req: Request, res: Response) => {
     try {
         const search = req.params.name as string;
+        const userId = req.user?._id;
 
-        if (!search) throw new Error("Pengguna tidak ditemukan.");
+        if (!search || !userId) throw new Error("Invoice tidak tersedia.");
 
         const regex = new RegExp(
             search
@@ -214,7 +213,8 @@ route.get("/api/search/invoice/:name", middleware, async (req: Request, res: Res
             "batch.date": {
                 $gte: startDate,
                 $lt: endDate
-            }
+            },
+            userId,
         });
 
         return res.json({ message: "", success: true, result: invoices });

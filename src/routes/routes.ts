@@ -28,12 +28,29 @@ route.get("/api/initialize", middleware, async (req: Request, res: Response) => 
             $gte: new Date(currentYear, currentMonth - 1, 1, 0, 0, 0, 0),
             $lte: new Date(currentYear, currentMonth, 0, 23, 59, 59, 999),
         };
+
         // [idncurrent, idnlastmonth, jpcurrent,  jplastmonth]
         const invoices = await Promise.all([
-            Invoice.find({"batch.date": current_month, "batch.origin": "indonesia"}),
-            Invoice.find({"batch.date": last_month, "batch.origin": "indonesia"}),
-            Invoice.find({"batch.date": current_month, "batch.origin": {$ne: "indonesia"}}),
-            Invoice.find({"batch.date": last_month, "batch.origin":{ $ne: "indonesia"}}),
+            Invoice.find({
+                "batch.date": current_month,
+                "batch.origin": "indonesia",
+                userId
+            }),
+            Invoice.find({
+                "batch.date": last_month,
+                "batch.origin": "indonesia",
+                userId
+            }),
+            Invoice.find({
+                "batch.date": current_month,
+                "batch.origin": {$ne: "indonesia"},
+                userId
+            }),
+            Invoice.find({
+                "batch.date": last_month,
+                "batch.origin": {$ne: "indonesia"},
+                userId
+            }),
         ])
         
         const [idncurrent, idnlastmonth, jpcurrent,  jplastmonth] = invoices.map((invoice) => {

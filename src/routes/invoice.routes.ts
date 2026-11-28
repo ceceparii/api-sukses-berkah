@@ -48,11 +48,11 @@ route.post("/api/invoice", middleware, async (req: Request, res: Response) => {
         }
 
         const {_id, ...data} = req.body;
+        const totalIDR = data.currency === "IDR" ? data.total : (data.total * data.rate);
 
         if (_id) {
-            const totalIDR = data.currency === "IDR" ? data.total : (data.total * data.rate);
 
-            const invoice = await Invoice.findOneAndUpdate({_id}, {$set: {...data, totalIDR, userId}}, {
+            const invoice = await Invoice.findOneAndUpdate({_id}, {$set: {...data, totalIDR}}, {
                 returnDocument: "after",
                 runValidators: true
             });
@@ -63,7 +63,12 @@ route.post("/api/invoice", middleware, async (req: Request, res: Response) => {
     
             return res.json({ message: "Berhasil menyimpan invoice", success: true, result: invoice });
         } else {
-            const invoice = await Invoice.create({...data, _id: new Types.ObjectId()})
+            const invoice = await Invoice.create({
+                ...data,
+                _id: new Types.ObjectId(),
+                userId,
+                totalIDR,
+            })
             return res.json({ message: "Berhasil menyimpan invoice", success: true, result: invoice });
         }
     } catch (error: unknown) {

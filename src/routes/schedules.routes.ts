@@ -19,7 +19,7 @@ route.post("/api/schedule", middleware, async (req: Request, res: Response) => {
 })
 
 // filter schedules by month
-route.get("/api/schedules/filter/:month/:year", middleware, async (req: Request, res: Response) => {
+route.get("/api/schedules/filter/:month/:year", async (req: Request, res: Response) => {
     try {
         const month: number = Number(req.params.month); // 1 - 12
         const year: number = Number(req.params.year);
@@ -46,7 +46,7 @@ route.get("/api/schedules/filter/:month/:year", middleware, async (req: Request,
 });
 
 // get all schedules
-route.get("/api/schedules", middleware, async (req: Request, res: Response) => {
+route.get("/api/schedules", async (req: Request, res: Response) => {
     try {
         const schedules = await Schedule.find();
         return res.json({ message: "OK", success: true, result: schedules })
@@ -58,7 +58,7 @@ route.get("/api/schedules", middleware, async (req: Request, res: Response) => {
     }
 });
 // get next schedules
-route.get("/api/schedule/next", middleware, async (req: Request, res: Response) => {
+route.get("/api/schedule/next", async (req: Request, res: Response) => {
     try {
         const nextScheduleDepart = await Schedule.findOne({
             date: { $gte: new Date() },

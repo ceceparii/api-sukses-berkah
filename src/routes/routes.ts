@@ -86,21 +86,14 @@ route.get("/api/initialize", middleware, async (req: Request, res: Response) => 
         }
 
         // batch initialize
-        const [ idnSchedule, jpSchedule] = await Promise.all([
+        const [ idnSchedule] = await Promise.all([
             Schedule.find({
                 date: {
                     $gte: date.setMonth(currentMonth - 1, 1),
                     $lte: date.setMonth(currentMonth + 2, 0),
                 }
             })
-            .sort({date: 1}),
-            Schedule.find({
-                return: {
-                    $gte: date.setMonth(currentMonth - 1, 1),
-                    $lte: date.setMonth(currentMonth + 2, 0),
-                }
-            })
-            .sort({return: 1})
+            .sort({date: 1})
         ])
         
         const batchs: Record<string, BatchType[]> = {
@@ -112,7 +105,7 @@ route.get("/api/initialize", middleware, async (req: Request, res: Response) => 
                     dateStyle: "long"
                 })
             })),
-            jpBatch: jpSchedule.map((s) => ({
+            jpBatch: idnSchedule.map((s) => ({
                 origin: s.arrival.country.toLowerCase(),
                 dest: s.depart.country.toLowerCase(),
                 date: s.return!,
